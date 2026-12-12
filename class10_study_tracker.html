@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class 10 Study Tracker</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#182230;--muted:#667085;--line:#e7eaf0;--accent:#3659d9;--green:#15945a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial, sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+h1{font-size:28px;margin:0} .sub{color:var(--muted);margin:5px 0 0}
+.pill{background:#e9eeff;color:var(--accent);padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.summary,.subject{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.summary{margin-bottom:20px}.stats{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}
+.stat strong{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12px}
+.track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--green);transition:width .2s}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+button{border:1px solid var(--line);background:white;color:var(--text);padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:600}
+button.active{background:var(--accent);color:white;border-color:var(--accent)}
+button:hover{filter:brightness(.97)}
+.subject{margin:14px 0}.subject-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{font-size:20px;margin:0}.count{font-size:12px;color:var(--muted)}
+h3{font-size:14px;margin:20px 0 10px;color:#475467}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;color:#344054}
+input[type=checkbox]{width:17px;height:17px;margin:2px 0 0;accent-color:var(--green);flex-shrink:0}
+.item.done span{text-decoration:line-through;color:#98a2b3}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.actions{display:flex;justify-content:flex-end;margin-top:18px}
+.note{font-size:12px;color:var(--muted);margin-top:20px}
+@media(max-width:600px){.wrap{padding:20px 12px 40px}h1{font-size:23px}.items{grid-template-columns:1fr}.summary,.subject{padding:16px}.stats{gap:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>Class 10 Study Tracker</h1><p class="sub">Track your chapters and books, subject by subject.</p></div><span class="pill">CBSE · CLASS X</span></header>
+<section class="summary">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><strong>Overall progress</strong><strong id="percent">0%</strong></div>
+  <div class="track" style="margin-top:10px"><div class="fill" id="progress"></div></div>
+  <div class="stats">
+    <div class="stat"><strong id="completed">0</strong><span>Completed</span></div>
+    <div class="stat"><strong id="remaining">0</strong><span>Remaining</span></div>
+    <div class="stat"><strong id="total">0</strong><span>Total checklist items</span></div>
+  </div>
+</section>
+
+<section class="summary" id="exam-section">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><strong>Second Pre-Board Examination 2026–27</strong><div class="sub">4 January – 9 January 2027 · Exam: 10:15 AM – 1:30 PM</div></div>
+    <span class="pill">OFFICIAL DATESHEET</span>
+  </div>
+  <div class="items" id="exam-list" style="margin-top:16px"></div>
+</section>
+
+<nav class="toolbar" id="filters"></nav>
+<main id="tracker"></main>
+<div class="actions"><button id="reset">Reset all progress</button></div>
+<p class="note">Progress is saved automatically in this browser on this device. The chapter list is a broad NCERT-based checklist; confirm your school's current CBSE syllabus for deleted or excluded topics.</p>
+</div>
+<script>
+
+const exams = [
+  {date:"2027-01-04T10:15:00+05:30", day:"Monday", subject:"Science"},
+  {date:"2027-01-05T10:15:00+05:30", day:"Tuesday", subject:"English"},
+  {date:"2027-01-06T10:15:00+05:30", day:"Wednesday", subject:"Social Science"},
+  {date:"2027-01-07T10:15:00+05:30", day:"Thursday", subject:"Mathematics"},
+  {date:"2027-01-08T10:15:00+05:30", day:"Friday", subject:"Information Technology (402)"},
+  {date:"2027-01-09T10:15:00+05:30", day:"Saturday", subject:"Hindi"}
+];
+function renderExams(){
+  const root=document.getElementById("exam-list");
+  root.innerHTML="";
+  const now=Date.now();
+  exams.forEach(exam=>{
+    const examTime=new Date(exam.date).getTime();
+    const diff=examTime-now;
+    const card=document.createElement("div");
+    card.style.cssText="border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff";
+    const date=document.createElement("div");
+    date.style.cssText="font-size:12px;color:var(--muted)";
+    date.textContent=new Date(exam.date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})+" · "+exam.day;
+    const title=document.createElement("strong");
+    title.style.cssText="display:block;margin:4px 0";
+    title.textContent=exam.subject;
+    const countdown=document.createElement("div");
+    countdown.style.cssText="font-size:13px;color:var(--accent);font-weight:700";
+    if(diff<=0){
+      countdown.textContent="Exam day has started / passed";
+    }else{
+      const days=Math.floor(diff/86400000);
+      const hours=Math.floor((diff%86400000)/3600000);
+      countdown.textContent=days+" days "+hours+" hours to go";
+    }
+    card.append(date,title,countdown);
+    root.append(card);
+  });
+}
+renderExams();
+setInterval(renderExams,60000);
+
+const data = [
+{name:"Maths",books:["NCERT Mathematics","NCERT Exemplar","RS Aggarwal","MTG PYQs","Oswaal PYQs","School Notes"],groups:[["Chapters",["Real Numbers","Polynomials","Pair of Linear Equations in Two Variables","Quadratic Equations","Arithmetic Progressions","Triangles","Coordinate Geometry","Introduction to Trigonometry","Some Applications of Trigonometry","Circles","Areas Related to Circles","Surface Areas and Volumes","Statistics","Probability"]]]},
+{name:"Science",books:["NCERT Science","School Notes","Balaji Physics","Balaji Chemistry","Balaji Biology","MTG Science PYQs","Oswaal PYQs"],groups:[["Chemistry",["Chemical Reactions and Equations","Acids, Bases and Salts","Metals and Non-metals","Carbon and its Compounds"]],["Biology",["Life Processes","Control and Coordination","How do Organisms Reproduce?","Heredity"]],["Physics",["Light – Reflection and Refraction","The Human Eye and the Colourful World","Electricity","Magnetic Effects of Electric Current"]],["Environment",["Our Environment"]]]},
+{name:"SST",books:["NCERT History","NCERT Geography","NCERT Political Science","NCERT Economics","School Notes","Oswaal All in One","Oswaal PYQs"],groups:[["History",["The Rise of Nationalism in Europe","Nationalism in India","The Making of a Global World","The Age of Industrialisation","Print Culture and the Modern World"]],["Geography",["Resources and Development","Forest and Wildlife Resources","Water Resources","Agriculture","Minerals and Energy Resources","Manufacturing Industries","Lifelines of National Economy"]],["Political Science",["Power Sharing","Federalism","Gender, Religion and Caste","Political Parties","Outcomes of Democracy"]],["Economics",["Development","Sectors of the Indian Economy","Money and Credit","Globalisation and the Indian Economy","Consumer Rights"]]]},
+{name:"Hindi",books:["Kshitij Bhag 2","Kritika Bhag 2","Hindi Grammar","School Notes","Hindi Question Bank"],groups:[["Kshitij – गद्य",["नेताजी का चश्मा","बालगोबिन भगत","लखनवी अंदाज़","मानवीय करुणा की दिव्य चमक","एक कहानी यह भी","स्त्री शिक्षा के विरोधी कुतर्कों का खंडन","नौबतखाने में इबादत","संस्कृति"]],["Kshitij – काव्य",["सूरदास के पद","राम-लक्ष्मण-परशुराम संवाद","सवैया और कवित्त","आत्मकथ्य","उत्साह और अट नहीं रही है","यह दंतुरित मुस्कान और फसल","छाया मत छूना","कन्यादान","संगतकार"]],["Kritika",["माता का अँचल","जॉर्ज पंचम की नाक","साना-साना हाथ जोड़ि","एही ठैयाँ झुलनी हेरानी हो रामा!","मैं क्यों लिखता हूँ?"]]]},
+{name:"English",books:["First Flight","Footprints Without Feet","English Grammar","School Notes","Oswaal PYQs"],groups:[["First Flight – Prose",["A Letter to God","Nelson Mandela: Long Walk to Freedom","Two Stories About Flying","From the Diary of Anne Frank","Glimpses of India","Mijbil the Otter","Madam Rides the Bus","The Sermon at Benares","The Proposal"]],["First Flight – Poems",["Dust of Snow","Fire and Ice","A Tiger in the Zoo","How to Tell Wild Animals","The Ball Poem","Amanda!","The Trees","Fog","The Tale of Custard the Dragon","For Anne Gregory"]],["Footprints Without Feet",["A Triumph of Surgery","The Thief's Story","The Midnight Visitor","A Question of Trust","Footprints Without Feet","The Making of a Scientist","The Necklace","Bholi","The Book That Saved the Earth"]]]},
+{name:"IT 402",books:["CBSE IT 402 Textbook","School Notes","Practical File","Sample Papers"],groups:[["Part A – Employability Skills",["Communication Skills – II","Self-Management Skills – II","ICT Skills – II","Entrepreneurial Skills – II","Green Skills – II"]],["Part B – Subject Specific Skills",["Digital Documentation (Advanced)","Electronic Spreadsheet (Advanced)","Database Management System","Maintain Healthy, Safe and Secure Working Environment"]]]}
+];
+const storageKey="class10-study-tracker-v1";
+let checked={};try{checked=JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){}
+let active="All";
+const key=(s,g,item)=>`${s}::${g}::${item}`;
+const allItems=()=>data.flatMap(s=>[...s.books.map(b=>key(s.name,"Books",b)),...s.groups.flatMap(g=>g[1].map(c=>key(s.name,g[0],c)))]);
+function save(){localStorage.setItem(storageKey,JSON.stringify(checked));updateStats()}
+function updateStats(){const a=allItems(),n=a.filter(k=>checked[k]).length,p=a.length?Math.round(n/a.length*100):0;document.getElementById("completed").textContent=n;document.getElementById("remaining").textContent=a.length-n;document.getElementById("total").textContent=a.length;document.getElementById("percent").textContent=p+"%";document.getElementById("progress").style.width=p+"%"}
+function checkbox(s,g,item){const k=key(s,g,item),label=document.createElement("label");label.className="item"+(checked[k]?" done":"");const input=document.createElement("input");input.type="checkbox";input.checked=!!checked[k];input.addEventListener("change",()=>{checked[k]=input.checked;label.classList.toggle("done",input.checked);save();updateSubjectCounts()});const span=document.createElement("span");span.textContent=item;label.append(input,span);return label}
+function updateSubjectCounts(){document.querySelectorAll(".subject").forEach(card=>{const s=data.find(x=>x.name===card.dataset.subject);const keys=[...s.books.map(b=>key(s.name,"Books",b)),...s.groups.flatMap(g=>g[1].map(c=>key(s.name,g[0],c)))];card.querySelector(".count").textContent=keys.filter(k=>checked[k]).length+" / "+keys.length+" completed"})}
+function render(){const filters=document.getElementById("filters");filters.innerHTML="";["All",...data.map(s=>s.name)].forEach(name=>{const b=document.createElement("button");b.textContent=name;b.className=active===name?"active":"";b.onclick=()=>{active=name;render()};filters.append(b)});const root=document.getElementById("tracker");root.innerHTML="";data.filter(s=>active==="All"||s.name===active).forEach(s=>{const card=document.createElement("section");card.className="subject";card.dataset.subject=s.name;const head=document.createElement("div");head.className="subject-head";const h=document.createElement("h2");h.textContent=s.name;const count=document.createElement("span");count.className="count";head.append(h,count);card.append(head);const bh=document.createElement("h3");bh.textContent="BOOKS";card.append(bh);const books=document.createElement("div");books.className="items";s.books.forEach(b=>books.append(checkbox(s.name,"Books",b)));card.append(books);s.groups.forEach(([group,chapters])=>{const hr=document.createElement("hr");card.append(hr);const gh=document.createElement("h3");gh.textContent=group.toUpperCase();card.append(gh);const items=document.createElement("div");items.className="items";chapters.forEach(c=>items.append(checkbox(s.name,group,c)));card.append(items)});root.append(card)});updateSubjectCounts();updateStats()}
+document.getElementById("reset").onclick=()=>{if(confirm("Reset every book and chapter checkbox?")){checked={};save();render()}};render();
+</script>
+</body>
+</html>
